@@ -1,0 +1,31 @@
+---
+import { SOCIALS } from '../config/site';
+import SocialIcon from './SocialIcon.astro';
+---
+
+<div class="grid gap-5 md:grid-cols-3">
+  {SOCIALS.map((s) => {
+    const Tag = s.href ? 'a' : 'div';
+    return (
+      <Tag
+        href={s.href || undefined}
+        target={s.href ? '_blank' : undefined}
+        rel={s.href ? 'noopener noreferrer' : undefined}
+        class:list={[
+          'group flex flex-col rounded-2xl border border-border bg-surface p-7 transition-colors',
+          s.href && 'hover:border-accent',
+        ]}
+      >
+        <div class="flex items-center justify-between">
+          <span class="grid size-11 place-items-center rounded-xl bg-surface-2 text-fg transition-colors group-hover:bg-accent group-hover:text-accent-contrast">
+            <SocialIcon name={s.label} />
+          </span>
+          <span class="text-sm text-muted">{s.handle}</span>
+        </div>
+        <h3 class="mt-6 text-2xl uppercase">{s.label}</h3>
+        <p class="mt-2 text-muted">{s.desc}</p>
+        <span class="mt-6 text-sm font-semibold">{s.href ? 'Seguimi →' : 'Link in arrivo'}</span>
+      </Tag>
+    );
+  })}
+</div>

@@ -1,0 +1,136 @@
+@import "tailwindcss";
+
+/* Dark mode via classe .dark su <html> (gestita da ThemeToggle) */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ---------- Token semantici: "gesso" (light) e "ferro" (dark) ----------
+   --accent          riempimenti (pulsanti, badge, blocchi)
+   --accent-contrast testo sopra --accent
+   --accent-ink      testo/linee colorate su sfondo normale (deve essere leggibile)
+   Palette: "fuoco" (rosso-arancio, default) e "volt" (classe .accent-volt su <html>).
+   Si sceglie in src/config/site.ts → THEME.accent */
+:root {
+  --bg: #f6f5f1;
+  --surface: #ffffff;
+  --surface-2: #ecebe5;
+  --fg: #141414;
+  --muted: #57534e;
+  --border: #dedbd3;
+  --accent: #c8361c; /* rosso-arancio: contrasto AA su fondo chiaro */
+  --accent-strong: #a82c16;
+  --accent-contrast: #ffffff;
+  --accent-ink: #c8361c;
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #0a0a0a;
+  --surface: #131313;
+  --surface-2: #1b1b1b;
+  --fg: #f5f5f4;
+  --muted: #a8a29e;
+  --border: #292929;
+  --accent: #ff5a36;
+  --accent-strong: #ff7b5e;
+  --accent-contrast: #0a0a0a;
+  --accent-ink: #ff5a36;
+  color-scheme: dark;
+}
+
+/* Volt: giallo-verde acido. Sul chiaro il testo usa un oliva scuro per restare leggibile. */
+.accent-volt {
+  --accent: #d4ff3a;
+  --accent-strong: #c4f01f;
+  --accent-contrast: #0a0a0a;
+  --accent-ink: #4f6a00;
+}
+
+.dark.accent-volt {
+  --accent: #d4ff3a;
+  --accent-strong: #e4ff7a;
+  --accent-contrast: #0a0a0a;
+  --accent-ink: #d4ff3a;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-contrast: var(--accent-contrast);
+  --color-accent-ink: var(--accent-ink);
+}
+
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Oswald Variable", "Inter Variable", ui-sans-serif, sans-serif;
+
+  --animate-fade-up: fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
+
+/* ---------- Base ---------- */
+@layer base {
+  html {
+    @apply bg-bg text-fg antialiased scroll-smooth;
+    font-family: var(--font-sans);
+  }
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    @apply font-semibold text-balance;
+  }
+  h1, h2 {
+    @apply uppercase tracking-tight leading-[0.95];
+  }
+  p { @apply text-pretty; }
+  ::selection {
+    background: var(--accent);
+    color: var(--accent-contrast);
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent-ink);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+}
+
+@utility label {
+  @apply text-xs font-semibold uppercase tracking-[0.22em];
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Texture "pedana": righe diagonali leggere */
+.bg-platform {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    color-mix(in oklab, var(--border) 55%, transparent) 0 1px,
+    transparent 1px 14px
+  );
+  mask-image: radial-gradient(ellipse at top right, black 20%, transparent 70%);
+}
+
+/* Testo con solo contorno */
+.text-outline {
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--fg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

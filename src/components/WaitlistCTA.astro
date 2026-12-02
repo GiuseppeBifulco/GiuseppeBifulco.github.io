@@ -1,0 +1,25 @@
+---
+import Button from './ui/Button.astro';
+---
+
+<section class="mx-auto max-w-6xl px-5 py-10">
+  <div class="relative overflow-hidden rounded-3xl bg-accent p-10 text-accent-contrast sm:p-14">
+    <p
+      class="pointer-events-none absolute -bottom-8 -right-4 select-none font-display text-[9rem] font-bold uppercase leading-none opacity-15 sm:text-[13rem]"
+      aria-hidden="true"
+    >
+      Forza
+    </p>
+    <div class="relative max-w-2xl">
+      <p class="label opacity-80">Coaching · Lista d’attesa</p>
+      <h2 class="mt-3 text-4xl sm:text-5xl">Vuoi allenarti con me?</h2>
+      <p class="mt-5 text-lg opacity-90">
+        Il coaching partirà al termine della mia formazione da personal trainer. Lasciami il tuo contatto: sarai tra i
+        primi a sapere quando si apre, con condizioni riservate.
+      </p>
+      <div class="mt-8">
+        <Button href="/contatti" variant="inverse" size="lg">Entra in lista d’attesa</Button>
+      </div>
+    </div>
+  </div>
+</section>

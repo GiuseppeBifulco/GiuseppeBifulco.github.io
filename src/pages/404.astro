@@ -1,0 +1,18 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Button from '../components/ui/Button.astro';
+---
+
+<BaseLayout title="Pagina non trovata">
+  <section class="mx-auto flex max-w-6xl flex-col items-start px-5 py-32">
+    <div class="flex gap-2" aria-hidden="true">
+      <span class="size-6 rounded-full bg-red-600"></span>
+      <span class="size-6 rounded-full bg-red-600"></span>
+      <span class="size-6 rounded-full bg-red-600"></span>
+    </div>
+    <p class="label mt-6 text-accent-ink">No lift · Errore 404</p>
+    <h1 class="mt-4 text-6xl sm:text-8xl">Alzata nulla</h1>
+    <p class="mt-5 max-w-md text-lg text-muted">Tre luci rosse: questa pagina non esiste. Torna in pedana.</p>
+    <div class="mt-8"><Button href="/">Torna alla home</Button></div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,58 @@
+# Build e pubblicazione su GitHub Pages.
+# Parte: a ogni push su main, due volte al giorno (per risultati OpenPowerlifting e nuovi Shorts)
+# e a mano dalla tab "Actions" → "Deploy" → "Run workflow".
+# Se il sync trova dati nuovi li salva anche nel repository con un commit.
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 5,17 * * *' # 05:17 e 17:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write # per il commit dei dati aggiornati
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # "prebuild" scarica risultati e Shorts (se falliscono usa i dati già salvati)
+      - run: npm run build
+      - name: Salva i dati aggiornati
+        run: |
+          git add src/data/openpowerlifting.csv src/data/youtube.json public/youtube
+          if git diff --cached --quiet; then
+            echo "Nessuna novità nei dati."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "chore(sync): aggiorna risultati e Shorts"
+            git push
+          fi
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,99 @@
+---
+import PageLayout from '../layouts/PageLayout.astro';
+import Section from '../components/ui/Section.astro';
+import SocialIcon from '../components/SocialIcon.astro';
+import { FEATURES, SITE, SOCIALS } from '../config/site';
+
+const active = Boolean(SITE.formEndpoint);
+const motivi = FEATURES.coaching
+  ? ['Lista d’attesa coaching', 'Collaborazione', 'Altro']
+  : ['Collaborazione', 'Sponsorizzazione', 'Domanda', 'Altro'];
+const field =
+  'mt-2 w-full rounded-xl border border-border bg-bg px-4 py-3 text-fg placeholder:text-muted/70 focus:border-accent focus:outline-none';
+---
+
+<PageLayout
+  title="Contatti"
+  eyebrow={FEATURES.coaching ? 'Lista d’attesa · Info' : 'Collaborazioni · Info'}
+  lead={FEATURES.coaching
+    ? 'Vuoi entrare in lista d’attesa per il coaching, proporre una collaborazione o fare una domanda? Scrivimi.'
+    : 'Vuoi proporre una collaborazione, una sponsorizzazione o fare una domanda? Scrivimi.'}
+>
+  <Section>
+    <div class="grid gap-12 lg:grid-cols-[1.4fr_1fr]">
+      <form
+        action={active ? SITE.formEndpoint : undefined}
+        method="POST"
+        class="rounded-2xl border border-border bg-surface p-7 sm:p-9"
+      >
+        {!active && (
+          <p class="mb-6 rounded-xl border border-dashed border-border p-4 text-sm text-muted">
+            Il modulo sarà attivo a breve. Nel frattempo scrivimi a{' '}
+            <a href={`mailto:${SITE.email}`} class="font-medium text-accent-ink hover:underline">{SITE.email}</a>.
+          </p>
+        )}
+        <fieldset disabled={!active} class="grid gap-5 disabled:opacity-60">
+          <div class="grid gap-5 sm:grid-cols-2">
+            <label class="block text-sm font-medium">
+              Nome
+              <input name="nome" required autocomplete="name" class={field} placeholder="Il tuo nome" />
+            </label>
+            <label class="block text-sm font-medium">
+              Email
+              <input name="email" type="email" required autocomplete="email" class={field} placeholder="nome@email.it" />
+            </label>
+          </div>
+          <label class="block text-sm font-medium">
+            Motivo
+            <select name="motivo" class={field}>
+              {motivi.map((m) => <option>{m}</option>)}
+            </select>
+          </label>
+          <label class="block text-sm font-medium">
+            Messaggio
+            <textarea name="messaggio" rows="5" class={field} placeholder={FEATURES.coaching ? 'Raccontami il tuo obiettivo, il tuo livello attuale…' : 'Scrivi qui il tuo messaggio…'}></textarea>
+          </label>
+          <label class="flex items-start gap-3 text-sm text-muted">
+            <input type="checkbox" name="privacy" required class="mt-1 size-4 accent-[var(--accent-ink)]" />
+            <!-- TODO: collegare alla pagina privacy policy prima di attivare il modulo -->
+            Acconsento al trattamento dei dati per essere ricontattato.
+          </label>
+          <button
+            type="submit"
+            class="h-12 rounded-full bg-accent px-7 text-sm font-semibold uppercase tracking-wide text-accent-contrast transition-colors hover:bg-accent-strong"
+          >
+            Invia
+          </button>
+        </fieldset>
+      </form>
+
+      <aside class="space-y-8">
+        <div>
+          <p class="label mb-3 text-muted">Email</p>
+          <a href={`mailto:${SITE.email}`} class="font-display text-2xl font-semibold text-accent-ink hover:underline sm:text-3xl">
+            {SITE.email}
+          </a>
+        </div>
+        <div>
+          <p class="label mb-3 text-muted">Social</p>
+          <ul class="space-y-3">
+            {SOCIALS.map((s) => (
+              <li>
+                <a
+                  href={s.href || undefined}
+                  target={s.href ? '_blank' : undefined}
+                  rel={s.href ? 'noopener noreferrer' : undefined}
+                  class="flex items-center gap-3 rounded-xl border border-border bg-surface p-4 transition-colors hover:border-accent"
+                >
+                  <SocialIcon name={s.label} />
+                  <span class="font-medium">{s.label}</span>
+                  <span class="ml-auto text-sm text-muted">{s.handle}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </Section>
+</PageLayout>

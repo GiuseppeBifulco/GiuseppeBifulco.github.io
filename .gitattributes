@@ -1,0 +1,6 @@
+# A capo sempre LF (uguali su Windows e su GitHub Actions)
+* text=auto eol=lf
+*.jpg binary
+*.png binary
+*.webp binary
+*.ico binary

@@ -1,0 +1,78 @@
+---
+import { NAV, SITE, HEADER_CTA } from '../config/site';
+import ThemeToggle from './ThemeToggle.astro';
+import Button from './ui/Button.astro';
+
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const isActive = (href: string) => path === href || path.startsWith(href + '/');
+---
+
+<header class="sticky top-0 z-50 border-b border-border/70 bg-bg/80 backdrop-blur-lg">
+  <nav class="mx-auto flex h-16 max-w-6xl items-center justify-between px-5" aria-label="Navigazione principale">
+    <a href="/" class="group flex items-center gap-2.5">
+      <span class="grid size-9 place-items-center rounded-lg bg-accent font-display text-base font-bold text-accent-contrast transition-transform group-hover:-rotate-6">
+        {SITE.shortName}
+      </span>
+      <span class="hidden font-display text-lg font-semibold uppercase tracking-wide sm:inline">{SITE.name}</span>
+    </a>
+
+    <ul class="hidden items-center gap-1 md:flex">
+      {NAV.map((item) => (
+        <li>
+          <a
+            href={item.href}
+            aria-current={isActive(item.href) ? 'page' : undefined}
+            class="rounded-full px-3.5 py-2 text-sm font-medium text-muted transition-colors hover:text-fg aria-[current=page]:bg-surface-2 aria-[current=page]:text-fg"
+          >
+            {item.label}
+          </a>
+        </li>
+      ))}
+    </ul>
+
+    <div class="flex items-center gap-2">
+      <ThemeToggle />
+      <div class="hidden sm:block"><Button href={HEADER_CTA.href} size="sm">{HEADER_CTA.label}</Button></div>
+      <button
+        type="button"
+        class="inline-flex size-9 items-center justify-center rounded-full border border-border md:hidden"
+        aria-label="Apri menu"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        data-menu-toggle
+      >
+        <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h16"></path>
+        </svg>
+      </button>
+    </div>
+  </nav>
+
+  <div id="mobile-menu" class="hidden border-t border-border md:hidden">
+    <ul class="mx-auto flex max-w-6xl flex-col gap-1 px-5 py-4">
+      {NAV.map((item) => (
+        <li>
+          <a
+            href={item.href}
+            aria-current={isActive(item.href) ? 'page' : undefined}
+            class="block rounded-lg px-3 py-2.5 font-display text-xl uppercase text-muted hover:bg-surface-2 hover:text-fg aria-[current=page]:text-fg"
+          >
+            {item.label}
+          </a>
+        </li>
+      ))}
+      <li class="pt-2"><Button href={HEADER_CTA.href} class="w-full">{HEADER_CTA.label}</Button></li>
+    </ul>
+  </div>
+</header>
+
+<script>
+  const btn = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+  const menu = document.getElementById('mobile-menu');
+  btn?.addEventListener('click', () => {
+    const open = btn.getAttribute('aria-expanded') === 'true';
+    btn.setAttribute('aria-expanded', String(!open));
+    btn.setAttribute('aria-label', open ? 'Apri menu' : 'Chiudi menu');
+    menu?.classList.toggle('hidden', open);
+  });
+</script>

@@ -1,0 +1,8 @@
+---
+// Blocco finale delle pagine: lista d'attesa se il coaching è attivo, altrimenti invito ai social.
+import { FEATURES } from '../config/site';
+import WaitlistCTA from './WaitlistCTA.astro';
+import FollowCTA from './FollowCTA.astro';
+---
+
+{FEATURES.coaching ? <WaitlistCTA /> : <FollowCTA />}

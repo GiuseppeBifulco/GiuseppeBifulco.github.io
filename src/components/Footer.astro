@@ -1,0 +1,46 @@
+---
+import { ATHLETE, NAV, SITE, SOCIALS } from '../config/site';
+import SocialIcon from './SocialIcon.astro';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="mt-24 border-t border-border">
+  <div class="mx-auto grid max-w-6xl gap-10 px-5 py-14 sm:grid-cols-[2fr_1fr_1fr]">
+    <div>
+      <p class="font-display text-3xl font-semibold uppercase">{SITE.name}</p>
+      <p class="mt-2 max-w-sm text-sm text-muted">Powerlifter {ATHLETE.categoria} · Senza filtri</p>
+      <a href={`mailto:${SITE.email}`} class="mt-4 inline-block text-sm font-medium text-accent-ink hover:underline">
+        {SITE.email}
+      </a>
+    </div>
+    <div>
+      <p class="label mb-4 text-muted">Pagine</p>
+      <ul class="space-y-2 text-sm">
+        {NAV.map((item) => <li><a href={item.href} class="text-muted hover:text-fg">{item.label}</a></li>)}
+        <li><a href="/contatti" class="text-muted hover:text-fg">Contatti</a></li>
+      </ul>
+    </div>
+    <div>
+      <p class="label mb-4 text-muted">Seguimi</p>
+      <ul class="flex gap-2">
+        {SOCIALS.map((s) => (
+          <li>
+            <a
+              href={s.href || '/contenuti'}
+              target={s.href ? '_blank' : undefined}
+              rel={s.href ? 'noopener noreferrer' : undefined}
+              class="grid size-10 place-items-center rounded-full border border-border text-muted transition-colors hover:border-accent hover:text-accent-ink"
+              aria-label={s.label}
+            >
+              <SocialIcon name={s.label} class="size-4" />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+  <div class="border-t border-border">
+    <p class="mx-auto max-w-6xl px-5 py-5 text-xs text-muted">© {year} {SITE.name}</p>
+  </div>
+</footer>

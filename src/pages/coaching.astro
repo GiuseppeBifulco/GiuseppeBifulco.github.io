@@ -1,0 +1,121 @@
+---
+import PageLayout from '../layouts/PageLayout.astro';
+import Section from '../components/ui/Section.astro';
+import Button from '../components/ui/Button.astro';
+import WaitlistCTA from '../components/WaitlistCTA.astro';
+import { FEATURES, FORMAZIONE } from '../config/site';
+
+// Sezione disattivata: chi apre /coaching viene mandato alla home.
+// Per riattivarla: FEATURES.coaching = true in src/config/site.ts
+if (!FEATURES.coaching) return Astro.redirect('/');
+
+const include = [
+  { title: 'Programmazione su misura', text: 'Un piano costruito sui tuoi livelli, i tuoi tempi e il tuo obiettivo. Aggiornato in base ai progressi.' },
+  { title: 'Analisi della tecnica', text: 'Mi mandi i video delle alzate, ricevi correzioni chiare e concrete su squat, panca e stacco.' },
+  { title: 'Check-in regolari', text: 'Confronto periodico su carichi, sensazioni e recupero, per aggiustare il tiro quando serve.' },
+  { title: 'Preparazione gara', text: 'Per chi vuole salire in pedana: peaking, scelta dei tentativi e gestione della giornata.' },
+];
+
+const perChi = [
+  'Vuoi iniziare con il bilanciere e imparare a farlo bene',
+  'Ti alleni già ma sei fermo sugli stessi carichi',
+  'Vuoi preparare la tua prima gara di powerlifting',
+  'Cerchi una guida costante, non una scheda da scaricare',
+];
+
+// TODO: definire nomi, contenuti e prezzi al lancio
+const piani = [
+  { nome: 'Programma', desc: 'Programmazione mensile personalizzata.', punti: ['Scheda su misura', 'Aggiornamento mensile', 'Supporto via messaggio'] },
+  { nome: 'Coaching', desc: 'Programma + analisi video + check-in.', punti: ['Tutto di Programma', 'Analisi video tecnica', 'Check-in settimanali'], top: true },
+  { nome: 'Gara', desc: 'Percorso completo verso la pedana.', punti: ['Tutto di Coaching', 'Peaking pre-gara', 'Strategia tentativi'] },
+];
+
+const faq = [
+  {
+    q: 'Quando parte il coaching?',
+    a: `Al termine della mia formazione (${FORMAZIONE.corso}, ${FORMAZIONE.ente}). Voglio offrire un servizio serio, quindi prima mi formo, poi alleno. Chi è in lista d’attesa sarà avvisato per primo.`,
+  },
+  { q: 'Devo essere già esperto?', a: 'No. Il coaching sarà pensato sia per chi parte da zero con il bilanciere sia per chi si allena già e vuole fare un salto di qualità.' },
+  { q: 'Sarà online o in presenza?', a: 'Principalmente online: programma, video e check-in a distanza. Eventuali opzioni in presenza saranno comunicate al lancio.' },
+  { q: 'Quanto costerà?', a: 'Prezzi e pacchetti verranno annunciati al lancio. Chi è in lista d’attesa avrà condizioni riservate.' },
+];
+---
+
+<PageLayout
+  title="Coaching"
+  eyebrow="Forza · In arrivo"
+  lead="Un coaching sulla forza costruito da chi la vive ogni giorno in pedana. Metodo, numeri e una guida costante."
+>
+  <!-- Avviso stato -->
+  <section class="mx-auto max-w-6xl px-5 pt-16">
+    <div class="flex flex-wrap items-center justify-between gap-5 rounded-2xl border border-accent/40 bg-accent/10 p-6">
+      <div>
+        <p class="label text-accent-ink">Stato: in preparazione</p>
+        <p class="mt-2 max-w-2xl text-muted">
+          Sto completando la formazione da personal trainer. Il coaching aprirà dopo la certificazione. Intanto puoi
+          entrare in lista d’attesa.
+        </p>
+      </div>
+      <Button href="/contatti">Lista d’attesa</Button>
+    </div>
+  </section>
+
+  <Section eyebrow="Cosa includerà" title="Come funzionerà">
+    <div class="grid gap-5 sm:grid-cols-2">
+      {include.map((i, idx) => (
+        <div class="rounded-2xl border border-border bg-surface p-7">
+          <span class="font-display text-3xl font-bold text-accent-ink">0{idx + 1}</span>
+          <h3 class="mt-4 text-2xl uppercase">{i.title}</h3>
+          <p class="mt-2 text-muted">{i.text}</p>
+        </div>
+      ))}
+    </div>
+  </Section>
+
+  <div class="border-y border-border bg-surface-2/40">
+    <Section eyebrow="Per chi è" title="Fa per te se…">
+      <ul class="grid gap-4 sm:grid-cols-2">
+        {perChi.map((p) => (
+          <li class="flex items-start gap-3 rounded-2xl border border-border bg-surface p-5 text-lg">
+            <svg class="mt-1 size-5 shrink-0 text-accent-ink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg>
+            {p}
+          </li>
+        ))}
+      </ul>
+    </Section>
+  </div>
+
+  <Section eyebrow="Pacchetti" title="Formule previste" intro="Anteprima indicativa: dettagli e prezzi definitivi al lancio.">
+    <div class="grid gap-5 md:grid-cols-3">
+      {piani.map((p) => (
+        <div class:list={['relative flex flex-col rounded-2xl border p-7', p.top ? 'border-accent bg-surface shadow-[0_0_40px_-16px_var(--accent)]' : 'border-border bg-surface']}>
+          {p.top && <span class="label absolute -top-3 left-7 rounded-full bg-accent px-3 py-1 text-accent-contrast">Più completo</span>}
+          <h3 class="text-3xl uppercase">{p.nome}</h3>
+          <p class="mt-2 text-muted">{p.desc}</p>
+          <ul class="mt-6 flex-1 space-y-2.5 text-sm">
+            {p.punti.map((pt) => (
+              <li class="flex items-center gap-2.5"><span class="size-1.5 rounded-full bg-accent"></span>{pt}</li>
+            ))}
+          </ul>
+          <p class="mt-8 font-display text-2xl uppercase text-muted">Prezzo al lancio</p>
+        </div>
+      ))}
+    </div>
+  </Section>
+
+  <Section eyebrow="Domande" title="FAQ" class="!pt-0">
+    <div class="divide-y divide-border rounded-2xl border border-border bg-surface">
+      {faq.map((f) => (
+        <details class="group p-6 [&_summary::-webkit-details-marker]:hidden">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-lg font-semibold">
+            {f.q}
+            <span class="text-2xl text-accent-ink transition-transform group-open:rotate-45">+</span>
+          </summary>
+          <p class="mt-3 text-muted">{f.a}</p>
+        </details>
+      ))}
+    </div>
+  </Section>
+
+  <WaitlistCTA />
+</PageLayout>

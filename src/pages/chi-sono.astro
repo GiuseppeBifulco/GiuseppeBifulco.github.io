@@ -1,0 +1,191 @@
+---
+// "Chi sono" allineata ai profili social: stessa bio di Instagram, stessa frase di YouTube,
+// stessi format dei contenuti. Se cambi la bio sui social, aggiorna ATHLETE in src/config/site.ts.
+import { Image } from 'astro:assets';
+import avatar from '../assets/foto/avatar.jpg';
+import PageLayout from '../layouts/PageLayout.astro';
+import Section from '../components/ui/Section.astro';
+import PRBoard from '../components/PRBoard.astro';
+import MainCTA from '../components/MainCTA.astro';
+import SocialIcon from '../components/SocialIcon.astro';
+import { ATHLETE, FORMAZIONE, SITE, SOCIALS, kg } from '../config/site';
+import { getGare, getPR, evento, formatGara, totaleGara } from '../lib/risultati';
+
+const pr = await getPR();
+const { prossime, completate } = await getGare();
+const ultima = completate[0];
+const prossima = prossime[0];
+
+// Bio: stesse righe della bio Instagram.
+const bio = [
+  { icon: '🏋️', text: `Powerlifter ${ATHLETE.categoria}` },
+  { icon: '📊', text: `SQ ${kg(pr.squat)} · BP ${kg(pr.panca)} · DL ${kg(pr.stacco)}` },
+  { icon: '🎯', text: ATHLETE.obiettivo },
+  { icon: '👇', text: 'Il percorso, settimana per settimana' },
+];
+
+// Format dei contenuti: le serie che pubblico sui social.
+const format = [
+  { tag: 'Serie', title: 'Diario gara', text: 'Le settimane che portano alla gara, raccontate una per una. Allenamenti, carichi e testa.' },
+  { tag: 'Ogni settimana', title: 'Settimana per settimana', text: 'Scheda, serie e sensazioni: 3x8, 6x5, settimane all’80%. Anche quando sono brutti ma veloci.' },
+  { tag: 'Il momento', title: 'Tentativi di PR', text: '«Ci sarò riuscito?» Il tentativo di massimale, dall’inizio alla fine, senza tagli.' },
+  { tag: 'Fuori dalla pedana', title: 'Alimentazione e corsa', text: 'Giornate tipo a tavola, in allenamento e a riposo. E la corsa, per staccare la testa.' },
+];
+
+// Percorso: dall'inizio alle gare (dati da src/data/gare.json + OpenPowerlifting).
+const risultato = (g: (typeof completate)[number]['data']) =>
+  [evento(g.evento), totaleGara(g) != null && `${kg(totaleGara(g))} kg`, g.piazzamento].filter(Boolean).join(' · ');
+
+const oggi = new Date().toISOString().slice(0, 10);
+const tappe = [
+  ...completate.map((g) => ({
+    key: g.data.data ?? '',
+    when: formatGara(g.data),
+    title: g.data.nome,
+    text: risultato(g.data),
+    state: 'done',
+  })),
+  ...prossime.map((g) => ({
+    key: g.data.data ?? '9999',
+    when: formatGara(g.data),
+    title: g.data.nome,
+    text: [g.data.federazione, evento(g.data.evento), g.data.equipaggiamento, g.data.categoria, g.data.luogo].filter(Boolean).join(' · '),
+    state: 'next',
+  })),
+  {
+    key: FORMAZIONE.inizio,
+    when: FORMAZIONE.periodo,
+    title: FORMAZIONE.corso,
+    text: `${FORMAZIONE.ente} · ${FORMAZIONE.diploma}`,
+    state: FORMAZIONE.diplomato || oggi > FORMAZIONE.fine ? 'done' : 'next',
+  },
+].sort((a, b) => a.key.localeCompare(b.key));
+
+const percorso = [
+  { when: 'Anno 1', title: 'Il primo anno di powerlifting', text: 'Le prime schede e i primi PR, tutto documentato sui social.', state: 'done' },
+  ...tappe,
+];
+---
+
+<PageLayout title="Chi sono" eyebrow="Giuseppe | Powerlifting" lead={ATHLETE.motto}>
+  <Section>
+    <div class="grid gap-12 lg:grid-cols-[1fr_1.25fr]">
+      <!-- Scheda profilo: come la bio dei social -->
+      <aside class="h-fit rounded-3xl border border-border bg-surface p-7 sm:p-8 lg:sticky lg:top-24">
+        <div class="flex items-center gap-5">
+          <!-- Avatar: ritaglio sul volto della foto di gara (src/assets/foto/avatar.jpg) -->
+          <Image
+            src={avatar}
+            alt={`Foto profilo di ${SITE.name}`}
+            width={160}
+            class="size-20 shrink-0 rounded-full object-cover ring-4 ring-accent/40"
+          />
+          <div>
+            <p class="font-display text-2xl font-semibold uppercase leading-tight">{SITE.name}</p>
+            <p class="text-sm text-muted">Powerlifter</p>
+          </div>
+        </div>
+
+        <ul class="mt-7 space-y-3 text-[15px]">
+          {bio.map((b) => (
+            <li class="flex gap-3">
+              <span aria-hidden="true" class="w-6 shrink-0 text-center">{b.icon}</span>
+              <span>{b.text}</span>
+            </li>
+          ))}
+        </ul>
+
+        <ul class="mt-8 grid gap-2">
+          {SOCIALS.map((s) => (
+            <li>
+              <a
+                href={s.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="flex items-center gap-3 rounded-xl border border-border px-4 py-3 text-sm transition-colors hover:border-accent"
+              >
+                <SocialIcon name={s.label} class="size-4" />
+                <span class="font-medium">{s.label}</span>
+                <span class="ml-auto text-muted">{s.handle}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </aside>
+
+      <!-- Racconto -->
+      <div>
+        <h2 class="text-5xl sm:text-6xl">Senza <span class="text-accent-ink">filtri.</span></h2>
+        <div class="mt-8 space-y-5 text-lg text-muted">
+          <p class="text-xl font-medium text-fg">
+            Sono Giuseppe, powerlifter nella categoria {ATHLETE.categoria}. Questo è il mio primo anno di powerlifting
+            e lo sto raccontando tutto: allenamenti, PR e gare.
+          </p>
+          <p>
+            Sui social trovi il percorso settimana per settimana: la scheda nuova, le serie pesanti, i tentativi di
+            massimale e il diario verso ogni gara. Le alzate belle e quelle brutte, senza tagli.
+          </p>
+          {ultima && (
+            <p>
+              La prima gara è stata la <strong class="text-fg">{ultima.data.nome}</strong>
+              {ultima.data.luogo && <> a {ultima.data.luogo}</>}, {formatGara(ultima.data)}:{' '}
+              <strong class="text-fg">{risultato(ultima.data).toLowerCase()}</strong>.
+            </p>
+          )}
+          {prossima && (
+            <p>
+              Il prossimo obiettivo: la mia prima gara FIPL, l’<strong class="text-fg">{prossima.data.nome}</strong>
+              {prossima.data.luogo && <> a {prossima.data.luogo}</>}, {formatGara(prossima.data)}.
+            </p>
+          )}
+          <p>
+            Fuori dalla pedana: da febbraio 2027 frequento il <strong class="text-fg">{FORMAZIONE.corso}</strong> dell’{FORMAZIONE.ente}
+            a Milano. Analisi del movimento e programmazione di squat, panca e stacco, con esame finale e
+            {' '}{FORMAZIONE.diploma.charAt(0).toLowerCase() + FORMAZIONE.diploma.slice(1)}.
+          </p>
+          <!-- TODO: aggiungere qui come hai iniziato (quando, perché), con lo stesso tono dei social -->
+        </div>
+      </div>
+    </div>
+  </Section>
+
+  <div class="border-y border-border bg-surface-2/40">
+    <Section eyebrow="📊 I numeri" title="Dove sono adesso">
+      <PRBoard />
+    </Section>
+  </div>
+
+  <Section eyebrow="Il percorso" title="Passo dopo passo">
+    <ol class="relative ml-1.5 border-l-2 border-border">
+      {percorso.map((p) => (
+        <li class="relative pb-10 pl-8 last:pb-0">
+          <span
+            class:list={[
+              'absolute -left-[9px] top-1 size-4 rounded-full',
+              p.state === 'done' ? 'bg-accent' : 'border-2 border-accent bg-bg',
+            ]}
+          ></span>
+          <p class="label text-muted">{p.when}</p>
+          <h3 class="mt-1 text-2xl uppercase">{p.title}</h3>
+          {p.text && <p class="mt-1 text-muted">{p.text}</p>}
+        </li>
+      ))}
+    </ol>
+  </Section>
+
+  <div class="border-y border-border bg-surface-2/40">
+    <Section eyebrow="👇 Sui social" title="Cosa racconto" intro="Gli stessi format che trovi su Instagram, TikTok e YouTube.">
+      <div class="grid gap-5 sm:grid-cols-2">
+        {format.map((f) => (
+          <div class="rounded-2xl border border-border bg-surface p-7">
+            <p class="label text-accent-ink">{f.tag}</p>
+            <h3 class="mt-3 text-3xl uppercase">{f.title}</h3>
+            <p class="mt-2 text-muted">{f.text}</p>
+          </div>
+        ))}
+      </div>
+    </Section>
+  </div>
+
+  <MainCTA />
+</PageLayout>

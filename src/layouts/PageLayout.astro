@@ -1,0 +1,25 @@
+---
+// Layout per pagine interne: intestazione coerente + contenuto.
+import BaseLayout from './BaseLayout.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+  eyebrow?: string;
+  lead?: string;
+}
+
+const { title, description, eyebrow, lead } = Astro.props;
+---
+
+<BaseLayout title={title} description={description ?? lead}>
+  <section class="relative overflow-hidden border-b border-border">
+    <div class="bg-platform pointer-events-none absolute inset-0" aria-hidden="true"></div>
+    <div class="relative mx-auto max-w-6xl px-5 pb-16 pt-20 sm:pt-28">
+      {eyebrow && <p class="label mb-4 text-accent-ink animate-fade-up">{eyebrow}</p>}
+      <h1 class="max-w-4xl text-5xl sm:text-7xl animate-fade-up">{title}</h1>
+      {lead && <p class="mt-6 max-w-2xl text-lg text-muted animate-fade-up [animation-delay:80ms]">{lead}</p>}
+    </div>
+  </section>
+  <slot />
+</BaseLayout>

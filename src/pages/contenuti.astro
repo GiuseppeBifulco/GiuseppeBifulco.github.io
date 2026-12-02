@@ -1,0 +1,39 @@
+---
+import PageLayout from '../layouts/PageLayout.astro';
+import Section from '../components/ui/Section.astro';
+import SocialCards from '../components/SocialCards.astro';
+import MainCTA from '../components/MainCTA.astro';
+import { FEATURES } from '../config/site';
+
+const temi = [
+  { title: 'Allenamenti', text: 'Sessioni reali, carichi reali. Come si costruisce la forza giorno dopo giorno.' },
+  { title: 'Gare', text: 'Preparazione, giornata di gara, tentativi e risultati. Anche quando va male.' },
+  { title: 'Tecnica', text: 'Squat, panca e stacco: errori comuni, correzioni, cosa sto imparando.' },
+  { title: 'Formazione', text: 'Il percorso per diventare personal trainer, raccontato mentre succede.' },
+];
+---
+
+<PageLayout
+  title="Contenuti"
+  eyebrow="Social"
+  lead="Pubblico tutto il percorso su Instagram, TikTok e YouTube. Scegli il tuo formato preferito."
+>
+  <Section>
+    <SocialCards />
+  </Section>
+
+  <div class="border-y border-border bg-surface-2/40">
+    <Section eyebrow="Di cosa parlo" title="I temi">
+      <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        {temi.map((t) => (
+          <div class="rounded-2xl border border-border bg-surface p-6">
+            <h3 class="text-2xl uppercase">{t.title}</h3>
+            <p class="mt-2 text-sm text-muted">{t.text}</p>
+          </div>
+        ))}
+      </div>
+    </Section>
+  </div>
+
+  {FEATURES.coaching && <MainCTA />}
+</PageLayout>

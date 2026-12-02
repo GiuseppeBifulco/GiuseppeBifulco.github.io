@@ -1,0 +1,39 @@
+---
+// Tabellone dei massimali stile "scoreboard" di gara (dati da gare + override manuali).
+import { kg } from '../config/site';
+import { getPR } from '../lib/risultati';
+
+const pr = await getPR();
+const lifts = [
+  { label: 'Squat', value: kg(pr.squat) },
+  { label: 'Panca', value: kg(pr.panca) },
+  { label: 'Stacco', value: kg(pr.stacco) },
+  { label: pr.totaleDaGara ? 'Totale gara' : 'Totale (somma)', value: kg(pr.totale), highlight: true },
+];
+const meta = [pr.categoria, pr.gareDisputate ? `${pr.gareDisputate} ${pr.gareDisputate === 1 ? 'gara' : 'gare'}` : '']
+  .filter(Boolean)
+  .join(' · ');
+---
+
+<div class="overflow-hidden rounded-2xl border border-border bg-surface">
+  <div class="flex items-center justify-between gap-4 border-b border-border px-5 py-3">
+    <p class="label text-muted">Personal record · kg</p>
+    {meta && <p class="label text-muted">{meta}</p>}
+  </div>
+  <dl class="grid grid-cols-2 sm:grid-cols-4">
+    {lifts.map((l, i) => (
+      <div
+        class:list={[
+          'border-border px-5 py-6',
+          i % 2 === 1 && 'border-l',
+          i > 1 && 'border-t sm:border-t-0',
+          i > 0 && 'sm:border-l',
+          l.highlight && 'bg-accent text-accent-contrast',
+        ]}
+      >
+        <dt class:list={['label', l.highlight ? 'opacity-80' : 'text-muted']}>{l.label}</dt>
+        <dd class="mt-2 font-display text-5xl font-semibold tabular">{l.value}</dd>
+      </div>
+    ))}
+  </dl>
+</div>
