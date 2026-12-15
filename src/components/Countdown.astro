@@ -1,0 +1,84 @@
+---
+// Conto alla rovescia verso la prossima gara (prima "prossima" in src/data/gare.json).
+// Il numero è calcolato alla build e ricalcolato nel browser all'apertura della pagina.
+// Durante i giorni di gara mostra "Si gareggia"; finita la gara il blocco sparisce da solo.
+import { getGare, getPR, evento, formatGara } from '../lib/risultati';
+import { kg } from '../config/site';
+
+const { prossime } = await getGare();
+const g = prossime.find((p) => p.data.data && /^\d{4}-\d{2}-\d{2}$/.test(p.data.data))?.data;
+
+// Data di oggi in Italia (AAAA-MM-GG), non quella UTC del server di build.
+const oggiIt = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Rome' });
+const giorni = (da: string, a: string) => Math.round((Date.parse(a) - Date.parse(da)) / 86_400_000);
+
+const inizio = g?.data ?? '';
+const fine = g?.dataFine ?? inizio;
+const oggi = oggiIt();
+const mancano = g ? giorni(oggi, inizio) : -1;
+const visibile = g != null && oggi <= fine;
+
+// Il massimale che conta per questa gara (panca per una gara di panca, ecc.).
+const pr = await getPR();
+const riferimento =
+  g?.evento === 'B'
+    ? { label: 'PR panca attuale', v: pr.panca }
+    : g?.evento === 'D'
+      ? { label: 'PR stacco attuale', v: pr.stacco }
+      : g?.evento === 'S'
+        ? { label: 'PR squat attuale', v: pr.squat }
+        : { label: 'Totale attuale', v: pr.totale };
+---
+
+{visibile && g && (
+  <section class="relative mx-auto max-w-6xl px-5" data-countdown data-inizio={inizio} data-fine={fine}>
+    <a
+      href="/gare"
+      class="group grid overflow-hidden rounded-3xl border border-accent bg-surface transition-colors hover:bg-surface-2 sm:grid-cols-[auto_1fr]"
+    >
+      <div class="flex items-center gap-4 bg-accent px-7 py-6 text-accent-contrast sm:flex-col sm:items-start sm:justify-center sm:gap-1 sm:px-9">
+        <p class="label opacity-75" data-cd-pre>{mancano > 0 ? (mancano === 1 ? 'Manca' : 'Mancano') : 'Ci siamo'}</p>
+        <p class="font-display text-6xl font-bold leading-none tabular sm:text-7xl" data-cd-num>{mancano > 0 ? mancano : 'Oggi'}</p>
+        <p class="label opacity-75" data-cd-post>{mancano > 0 ? (mancano === 1 ? 'giorno' : 'giorni') : 'si gareggia'}</p>
+      </div>
+      <div class="flex flex-col justify-center gap-2 px-7 py-6 sm:px-9">
+        <p class="label text-accent-ink">Prossima gara · {formatGara(g)}</p>
+        <h2 class="text-2xl leading-tight sm:text-3xl">{g.nome}</h2>
+        <p class="text-muted">
+          {[g.federazione, evento(g.evento), g.equipaggiamento, g.categoria, g.luogo].filter(Boolean).join(' · ')}
+        </p>
+        <div class="mt-2 flex flex-wrap items-center justify-between gap-4">
+          {riferimento.v != null && (
+            <p class="text-sm text-muted">
+              {riferimento.label}: <span class="font-display text-xl font-semibold text-fg">{kg(riferimento.v)} kg</span>
+            </p>
+          )}
+          <span class="text-sm font-semibold uppercase tracking-wide">
+            Dettagli <span class="inline-block transition-transform group-hover:translate-x-1">→</span>
+          </span>
+        </div>
+      </div>
+    </a>
+  </section>
+)}
+
+<script>
+  // Aggiorna il conto con la data di oggi del visitatore (la pagina può essere stata generata ore prima).
+  const el = document.querySelector<HTMLElement>('[data-countdown]');
+  if (el) {
+    const oggi = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Rome' });
+    const { inizio = '', fine = '' } = el.dataset;
+    if (oggi > fine) {
+      el.remove();
+    } else {
+      const n = Math.round((Date.parse(inizio) - Date.parse(oggi)) / 86_400_000);
+      const set = (sel: string, t: string) => {
+        const x = el.querySelector(sel);
+        if (x) x.textContent = t;
+      };
+      set('[data-cd-pre]', n > 0 ? (n === 1 ? 'Manca' : 'Mancano') : 'Ci siamo');
+      set('[data-cd-num]', n > 0 ? String(n) : 'Oggi');
+      set('[data-cd-post]', n > 0 ? (n === 1 ? 'giorno' : 'giorni') : 'si gareggia');
+    }
+  }
+</script>

@@ -71,7 +71,7 @@ export const YOUTUBE = {
 // Link aggregatore (bio Instagram).
 export const LINKTREE = 'https://linktr.ee/giuseppebifulco.fit';
 
-// Formazione: Corso Istruttori AIF 2027, edizione di Milano.
+// Formazione: Corso Istruttori AIF 2027, edizione di Lodi Vecchio (PalaFipl).
 // Lo stato si aggiorna da solo in base alle date; quando hai il diploma metti diplomato: true.
 export const FORMAZIONE = {
   ente: 'Accademia Italiana Forza',
@@ -85,11 +85,23 @@ export const FORMAZIONE = {
   diplomato: false,
 };
 
+// Seminari e workshop (attestati di partecipazione): formazione continua, NON titoli abilitanti.
+// Per aggiungerne uno: copia un blocco e cambia i dati (data AAAA-MM-GG).
+export const SEMINARI = [
+  {
+    titolo: 'Workshop Powerlifting “Dalla teoria al bilanciere”',
+    ente: 'CSEN · Settore Nazionale Powerlifting',
+    data: '2026-12-12',
+    attestato: 'Attestato di partecipazione',
+  },
+];
+
 /** Stato della formazione calcolato al momento della build. */
 export function statoFormazione(oggi = new Date()) {
   if (FORMAZIONE.diplomato) return 'Diplomato';
   const d = oggi.toISOString().slice(0, 10);
-  if (d < FORMAZIONE.inizio) return 'Da febbraio 2027';
+  // Prima del corso: se hai già seminari alle spalle la formazione è comunque partita.
+  if (d < FORMAZIONE.inizio) return SEMINARI.some((x) => x.data <= d) ? 'Formazione continua' : 'Da febbraio 2027';
   if (d <= FORMAZIONE.fine) return 'In corso';
   return 'Esame sostenuto';
 }

@@ -8,8 +8,8 @@ import Section from '../components/ui/Section.astro';
 import PRBoard from '../components/PRBoard.astro';
 import MainCTA from '../components/MainCTA.astro';
 import SocialIcon from '../components/SocialIcon.astro';
-import { ATHLETE, FORMAZIONE, SITE, SOCIALS, kg } from '../config/site';
-import { getGare, getPR, evento, formatGara, totaleGara } from '../lib/risultati';
+import { ATHLETE, FORMAZIONE, SEMINARI, SITE, SOCIALS, kg } from '../config/site';
+import { getGare, getPR, evento, formatData, formatGara, totaleGara } from '../lib/risultati';
 
 const pr = await getPR();
 const { prossime, completate } = await getGare();
@@ -59,6 +59,13 @@ const tappe = [
     text: `${FORMAZIONE.ente} · ${FORMAZIONE.diploma}`,
     state: FORMAZIONE.diplomato || oggi > FORMAZIONE.fine ? 'done' : 'next',
   },
+  ...SEMINARI.map((x) => ({
+    key: x.data,
+    when: formatData(x.data),
+    title: x.titolo,
+    text: `${x.ente} · ${x.attestato}`,
+    state: x.data <= oggi ? 'done' : 'next',
+  })),
 ].sort((a, b) => a.key.localeCompare(b.key));
 
 const percorso = [
@@ -139,10 +146,17 @@ const percorso = [
             </p>
           )}
           <p>
-            Fuori dalla pedana: da febbraio 2027 frequento il <strong class="text-fg">{FORMAZIONE.corso}</strong> dell’{FORMAZIONE.ente}
-            a Milano. Analisi del movimento e programmazione di squat, panca e stacco, con esame finale e
+            Fuori dalla pedana: da febbraio 2027 frequento il <strong class="text-fg">{FORMAZIONE.corso}</strong> dell’{FORMAZIONE.ente}{' '}
+            al PalaFipl di Lodi Vecchio (LO). Analisi del movimento e programmazione di squat, panca e stacco, con esame finale e
             {' '}{FORMAZIONE.diploma.charAt(0).toLowerCase() + FORMAZIONE.diploma.slice(1)}.
           </p>
+          {SEMINARI.length > 0 && (
+            <p>
+              E intanto continuo a formarmi: ho partecipato al{' '}
+              <strong class="text-fg">{SEMINARI[SEMINARI.length - 1].titolo}</strong> del {SEMINARI[SEMINARI.length - 1].ente.replace(' · ', ', ')}{' '}
+              ({formatData(SEMINARI[SEMINARI.length - 1].data.slice(0, 7))}).
+            </p>
+          )}
           <!-- TODO: aggiungere qui come hai iniziato (quando, perché), con lo stesso tono dei social -->
         </div>
       </div>
